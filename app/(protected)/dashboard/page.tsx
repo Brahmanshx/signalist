@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 
 import { hasUserProfile } from "@/lib/services/user-profile";
 import { requireSession } from "@/lib/auth-session";
@@ -18,7 +19,11 @@ export default async function DashboardPage() {
       </h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">
         Your account and investing preferences are ready. Your market overview
-        and watchlist will appear here.
+        will appear here. Visit your{" "}
+        <Link className="text-accent underline-offset-4 hover:underline" href="/watchlist">
+          watchlist
+        </Link>{" "}
+        to track stocks you care about.
       </p>
     </section>
   );

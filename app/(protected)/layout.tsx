@@ -40,6 +40,14 @@ async function AuthenticatedShell({
           <Link className="text-lg font-semibold tracking-tight" href="/dashboard">
             Signalist<span className="text-accent">.</span>
           </Link>
+          <nav aria-label="Primary navigation" className="mr-auto">
+            <Link
+              className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-surface-raised hover:text-foreground"
+              href="/watchlist"
+            >
+              Watchlist
+            </Link>
+          </nav>
           <div className="flex items-center gap-4">
             <SearchCommand />
             <span className="hidden text-sm text-muted-foreground sm:inline">
