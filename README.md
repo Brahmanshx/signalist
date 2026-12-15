@@ -52,3 +52,9 @@ Watchlist `company` is a snapshot stored with the symbol so table reads do not n
 Better Auth serves its endpoints at `/api/auth/*` and stores its own user, session, and account data through the MongoDB adapter, sharing the Mongoose MongoClient pool. Configure `BETTER_AUTH_URL` for the canonical app URL; `NEXT_PUBLIC_APP_URL` is used as a fallback. Google sign-in is enabled only when both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. Add `<BETTER_AUTH_URL>/api/auth/callback/google` to the Google OAuth client's authorized redirect URIs.
 
 Users can create an account at `/sign-up`, where their country, investment goals, risk tolerance, and preferred industry are validated and saved to `UserProfile`. OAuth users without a profile are sent through `/onboarding`. The Next.js 16 `proxy.ts` uses a cookie-presence check only for fast redirects; protected layouts and server actions verify the session against Better Auth before accessing user data.
+
+## Stock search and Finnhub
+
+Set `FINNHUB_API_KEY` in `.env.local` to enable market-data requests. The key stays on the server and is sent to Finnhub in the `X-Finnhub-Token` header. The authenticated stock search is available from the protected app shell with the search button or Ctrl/Cmd+K; results are debounced and selecting a result navigates to `/stocks/[symbol]`.
+
+The typed Finnhub service in `lib/services/finnhub.ts` validates provider responses and exposes symbol search, quotes, company profiles, and company news. With Next.js Cache Components enabled, search and news use minute-scale caching, quotes use seconds, and company profiles use hours. A per-process request budget and cooldown handle bursts and provider HTTP 429 responses; this limiter is local to each warm server process, so it is not a shared distributed quota across Vercel instances. Configure an account-level Finnhub limit accordingly.

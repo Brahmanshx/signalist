@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { SearchCommand } from "@/components/stocks/search-command";
 import { requireSession } from "@/lib/auth-session";
 
 export default function ProtectedLayout({
@@ -40,6 +41,7 @@ async function AuthenticatedShell({
             Signalist<span className="text-accent">.</span>
           </Link>
           <div className="flex items-center gap-4">
+            <SearchCommand />
             <span className="hidden text-sm text-muted-foreground sm:inline">
               {session.user.name || session.user.email}
             </span>
