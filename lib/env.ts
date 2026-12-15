@@ -36,6 +36,10 @@ const serverEnvSchema = z
     GOOGLE_CLIENT_SECRET: optionalText,
     FINNHUB_API_KEY: optionalText,
     GEMINI_API_KEY: optionalText,
+    INNGEST_DEV: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.enum(["1"]).optional(),
+    ),
     INNGEST_EVENT_KEY: optionalText,
     INNGEST_SIGNING_KEY: optionalText,
     SMTP_HOST: optionalText,

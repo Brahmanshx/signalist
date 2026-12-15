@@ -7,6 +7,8 @@ import { nextCookies } from "better-auth/next-js";
 
 import { connectToDatabase } from "@/lib/db/mongoose";
 import { getEnv } from "@/lib/env";
+import { inngest } from "@/lib/inngest/client";
+import { userCreatedEvent } from "@/lib/inngest/events";
 
 async function createAuth() {
   await connectToDatabase();
@@ -36,6 +38,24 @@ async function createAuth() {
     database: mongodbAdapter(client.db(), { client }),
     emailAndPassword: {
       enabled: true,
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          after: async (user) => {
+            await inngest.send(
+              userCreatedEvent.create(
+                {
+                  userId: user.id,
+                  email: user.email,
+                  name: user.name,
+                },
+                { id: `user-created-${user.id}` },
+              ),
+            );
+          },
+        },
+      },
     },
     ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
       ? {

@@ -27,6 +27,7 @@ Open [http://localhost:3000](http://localhost:3000). Environment variables are v
 - `npm run build` — create a production build
 - `npm run start` — serve the production build
 - `npm run lint` — run ESLint
+- `npm run inngest:dev` — start the local Inngest development server
 
 ## Environment configuration
 
@@ -52,6 +53,19 @@ Watchlist `company` is a snapshot stored with the symbol so table reads do not n
 Better Auth serves its endpoints at `/api/auth/*` and stores its own user, session, and account data through the MongoDB adapter, sharing the Mongoose MongoClient pool. Configure `BETTER_AUTH_URL` for the canonical app URL; `NEXT_PUBLIC_APP_URL` is used as a fallback. Google sign-in is enabled only when both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. Add `<BETTER_AUTH_URL>/api/auth/callback/google` to the Google OAuth client's authorized redirect URIs.
 
 Users can create an account at `/sign-up`, where their country, investment goals, risk tolerance, and preferred industry are validated and saved to `UserProfile`. OAuth users without a profile are sent through `/onboarding`. The Next.js 16 `proxy.ts` uses a cookie-presence check only for fast redirects; protected layouts and server actions verify the session against Better Auth before accessing user data.
+
+## Inngest welcome email
+
+Better Auth emits the typed `app/user.created` event after creating a user. The `send-welcome-email` Inngest function generates the email body with Gemini and delivers it through SMTP in separate retryable steps. Deterministic event IDs, function idempotency, and per-user concurrency prevent duplicate welcome emails from repeated user-created events.
+
+For local development, set `INNGEST_DEV=1`, configure `GEMINI_API_KEY` and all SMTP values in `.env.local`, then start both processes in separate terminals:
+
+```bash
+npm run dev
+npm run inngest:dev
+```
+
+The local Inngest server discovers `http://localhost:3000/api/inngest`. In production, set `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` from the Inngest app, configure Gemini and SMTP credentials, and register the deployed `/api/inngest` URL in Inngest Cloud. The endpoint rejects production requests when the required Inngest keys are missing.
 
 ## Stock search and Finnhub
 

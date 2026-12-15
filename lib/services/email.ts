@@ -1,0 +1,85 @@
+import "server-only";
+
+import nodemailer, { type Transporter } from "nodemailer";
+
+import { getEnv } from "@/lib/env";
+
+let transporter: Transporter | undefined;
+
+function getTransporter(): Transporter {
+  if (transporter) {
+    return transporter;
+  }
+
+  const env = getEnv();
+  if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASSWORD || !env.SMTP_FROM) {
+    throw new Error(
+      "SMTP_HOST, SMTP_USER, SMTP_PASSWORD, and SMTP_FROM are required to send email",
+    );
+  }
+
+  transporter = nodemailer.createTransport({
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT ?? 587,
+    secure: env.SMTP_PORT === 465,
+    auth: {
+      user: env.SMTP_USER,
+      pass: env.SMTP_PASSWORD,
+    },
+    pool: true,
+    maxConnections: 2,
+  });
+
+  return transporter;
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+    return entities[character] ?? character;
+  });
+}
+
+export async function sendWelcomeEmail(
+  recipient: { email: string; name: string },
+  body: string,
+): Promise<void> {
+  const env = getEnv();
+  const paragraphs = body
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+  const safeName =
+    recipient.name.replace(/[\r\n]+/g, " ").trim() || "there";
+  const htmlBody = paragraphs
+    .map((paragraph) => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br>")}</p>`)
+    .join("");
+
+  await getTransporter().sendMail({
+    from: env.SMTP_FROM,
+    to: recipient.email,
+    subject: "Welcome to Signalist",
+    text: [
+      `Hi ${safeName},`,
+      "",
+      body,
+      "",
+      "Happy tracking,",
+      "Signalist",
+      "",
+      "Signalist provides information for educational purposes only and is not financial advice.",
+    ].join("\n"),
+    html: [
+      `<p>Hi ${escapeHtml(safeName)},</p>`,
+      htmlBody,
+      "<p>Happy tracking,<br>Signalist</p>",
+      "<p>Signalist provides information for educational purposes only and is not financial advice.</p>",
+    ].join(""),
+  });
+}
