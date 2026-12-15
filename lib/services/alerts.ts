@@ -1,11 +1,10 @@
 import "server-only";
 
 import mongoose from "mongoose";
-import type { Document } from "mongodb";
-import { z } from "zod";
 
 import { Alert } from "@/models/alert";
 import { Notification } from "@/models/notification";
+import { getUserEmailAddress } from "@/lib/services/account";
 import { connectToDatabase } from "@/lib/db/mongoose";
 import type { AlertTriggeredEventData } from "@/lib/validators/alerts";
 import type { UserAlert, UserNotification } from "@/types/alert";
@@ -219,17 +218,7 @@ export async function createPriceAlertNotification(
 }
 
 export async function getAlertRecipientEmail(userId: string): Promise<string> {
-  await connectToDatabase();
-  const user = await mongoose.connection
-    .getClient()
-    .db()
-    .collection<{ _id: string; email?: unknown } & Document>("user")
-    .findOne({ _id: userId }, { projection: { email: 1 } });
-  const email = user?.email;
-  if (typeof email !== "string" || !z.string().email().safeParse(email).success) {
-    throw new Error(`Could not find a valid email address for alert user ${userId}`);
-  }
-  return email;
+  return getUserEmailAddress(userId);
 }
 
 export function isMarketOpenAt(date: Date): boolean {

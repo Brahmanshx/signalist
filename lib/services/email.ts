@@ -111,3 +111,28 @@ export async function sendPriceAlertEmail(input: {
     ].join(""),
   });
 }
+
+export async function sendDailySummaryEmail(input: {
+  email: string;
+  date: string;
+  summary: string;
+}): Promise<void> {
+  const env = getEnv();
+  const paragraphs = input.summary
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+  const htmlBody = paragraphs
+    .map((paragraph) => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br>")}</p>`)
+    .join("");
+  const disclaimer =
+    "Signalist provides information for educational purposes only and is not financial advice.";
+
+  await getTransporter().sendMail({
+    from: env.SMTP_FROM,
+    to: input.email,
+    subject: `Your Signalist daily market summary - ${input.date}`,
+    text: `${input.summary}\n\n${disclaimer}`,
+    html: `${htmlBody}<p>${disclaimer}</p>`,
+  });
+}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { StockDetailsActions } from "@/components/stocks/stock-details-actions";
+import { InsightPanel } from "@/components/stocks/insight-panel";
 import { TradingViewChart } from "@/components/stocks/trading-view-chart";
 import { AlertCreateForm } from "@/components/alerts/alert-create-form";
 import { requireSession } from "@/lib/auth-session";
@@ -178,6 +179,8 @@ export default async function StockDetailsPage({
         </div>
         <AlertCreateForm initialSymbol={symbol} key={symbol} />
       </section>
+
+      <InsightPanel symbol={symbol} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section

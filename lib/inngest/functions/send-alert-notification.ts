@@ -13,7 +13,7 @@ export const sendAlertNotificationFunction = inngest.createFunction(
     triggers: [alertTriggeredEvent],
     retries: 5,
     idempotency: "event.data.alertId + '-' + event.data.triggeredAt",
-    concurrency: [{ limit: 5, key: "event.data.userId" }],
+    concurrency: [{ limit: 1, key: "event.data.userId" }],
     onFailure: async ({ error, event }) => {
       console.error("Price alert notification exhausted its retries.", {
         alertId: event.data.event.data.alertId,
