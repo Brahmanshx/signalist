@@ -70,7 +70,12 @@ const companyNewsResponseSchema = z.array(
     related: z.string(),
     source: z.string(),
     summary: z.string(),
-    url: z.string().url(),
+    url: z
+      .string()
+      .url()
+      .refine(
+        (value) => value.startsWith("https://") || value.startsWith("http://"),
+      ),
   }),
 ) satisfies z.ZodType<CompanyNewsItem[]>;
 

@@ -13,6 +13,7 @@ export const config = {
   matcher: [
     "/dashboard/:path*",
     "/onboarding/:path*",
+    "/stocks/:path*",
     "/watchlist/:path*",
     "/alerts/:path*",
     "/settings/:path*",

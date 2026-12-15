@@ -178,3 +178,12 @@ export async function removeStockFromWatchlist(
   await connectToDatabase();
   await Watchlist.deleteOne({ userId, symbol }).exec();
 }
+
+export async function isStockInWatchlist(
+  userId: string,
+  rawSymbol: string,
+): Promise<boolean> {
+  const symbol = stockSymbolSchema.parse(rawSymbol).toUpperCase();
+  await connectToDatabase();
+  return Boolean(await Watchlist.exists({ userId, symbol }).exec());
+}

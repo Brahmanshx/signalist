@@ -62,3 +62,7 @@ The typed Finnhub service in `lib/services/finnhub.ts` validates provider respon
 ## Watchlist
 
 The protected `/watchlist` page supports debounced Finnhub search, optimistic add/remove interactions, and a user-scoped table with quote, daily change, market capitalization, and active-alert status. Server Actions validate every symbol and company field and use the authenticated session's user ID for all database queries; the database's unique `(userId, symbol)` index also makes repeated adds idempotent. Company names are stored as watchlist snapshots to avoid a profile lookup for the name on each table render. Finnhub reports profile market capitalization in millions, which the UI converts for compact display. Without `FINNHUB_API_KEY`, saved symbols remain available and an explicit notice explains why live market values are blank.
+
+## Stock details
+
+The protected `/stocks/[symbol]` route validates the URL symbol, then loads cached Finnhub quote, profile, and seven-day news data through the server service layer. It embeds TradingView's interactive advanced chart in a responsive lazy-loading iframe, displays company statistics and safe external news links, and provides an authenticated add-to-watchlist action. Price-alert creation will connect here with the Inngest-backed alert lifecycle in Phase 8; it is intentionally not persisted before scheduled evaluation is available.
