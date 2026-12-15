@@ -7,8 +7,9 @@ import { redirect } from "next/navigation";
 import { getAuth } from "@/lib/auth";
 
 export const getServerSession = cache(async () => {
+  const requestHeaders = await headers();
   const auth = await getAuth();
-  return auth.api.getSession({ headers: await headers() });
+  return auth.api.getSession({ headers: requestHeaders });
 });
 
 export async function requireSession() {

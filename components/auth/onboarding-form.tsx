@@ -21,8 +21,6 @@ export function OnboardingForm() {
     defaultValues: {
       country: "",
       investmentGoals: [],
-      riskTolerance: "moderate",
-      preferredIndustry: "technology",
     },
   });
 

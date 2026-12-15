@@ -56,8 +56,12 @@ export const onboardingSchema = z.object({
     .array(z.enum(INVESTMENT_GOALS))
     .min(1, "Choose at least one investment goal")
     .max(5),
-  riskTolerance: z.enum(["low", "moderate", "high"]),
-  preferredIndustry: z.enum(PREFERRED_INDUSTRIES),
+  riskTolerance: z.enum(["low", "moderate", "high"], {
+    error: "Choose your risk tolerance",
+  }),
+  preferredIndustry: z.enum(PREFERRED_INDUSTRIES, {
+    error: "Choose a preferred industry",
+  }),
 });
 
 export const signInSchema = z.object({
@@ -65,10 +69,14 @@ export const signInSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters").max(128),
 });
 
-export const signUpSchema = onboardingSchema.extend({
+export const signUpCredentialsSchema = z.object({
   name: z.string().trim().min(2, "Enter your name").max(80),
   email: z.string().trim().email("Enter a valid email address").max(254),
   password: z.string().min(8, "Password must be at least 8 characters").max(128),
+});
+
+export const signUpSchema = onboardingSchema.extend({
+  ...signUpCredentialsSchema.shape,
 });
 
 export type OnboardingInput = z.infer<typeof onboardingSchema>;

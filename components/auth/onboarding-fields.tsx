@@ -7,7 +7,6 @@ import {
   INVESTMENT_GOAL_LABELS,
   PREFERRED_INDUSTRIES,
   PREFERRED_INDUSTRY_LABELS,
-  type OnboardingInput,
 } from "@/lib/validators/auth";
 
 type OnboardingFieldsProps = {
@@ -55,7 +54,7 @@ export function OnboardingFields({
           {...registrations.country}
           aria-invalid={Boolean(errors.country)}
         />
-        <FieldError message={errors.country?.message} />
+        <FieldError message={errors.country} />
       </div>
 
       <fieldset>
@@ -76,7 +75,7 @@ export function OnboardingFields({
             </label>
           ))}
         </div>
-        <FieldError message={errors.investmentGoals?.message} />
+        <FieldError message={errors.investmentGoals} />
       </fieldset>
 
       <div>
@@ -92,11 +91,14 @@ export function OnboardingFields({
           {...registrations.riskTolerance}
           aria-invalid={Boolean(errors.riskTolerance)}
         >
+          <option value="" disabled>
+            Choose your risk tolerance
+          </option>
           <option value="low">Low — prioritize stability</option>
           <option value="moderate">Moderate — balance risk and return</option>
           <option value="high">High — accept greater volatility</option>
         </select>
-        <FieldError message={errors.riskTolerance?.message} />
+        <FieldError message={errors.riskTolerance} />
       </div>
 
       <div>
@@ -112,13 +114,16 @@ export function OnboardingFields({
           {...registrations.preferredIndustry}
           aria-invalid={Boolean(errors.preferredIndustry)}
         >
+          <option value="" disabled>
+            Choose an industry
+          </option>
           {PREFERRED_INDUSTRIES.map((industry) => (
             <option key={industry} value={industry}>
               {PREFERRED_INDUSTRY_LABELS[industry]}
             </option>
           ))}
         </select>
-        <FieldError message={errors.preferredIndustry?.message} />
+        <FieldError message={errors.preferredIndustry} />
       </div>
     </div>
   );

@@ -10,7 +10,7 @@ Signalist is an event-driven stock tracking application built with Next.js, Type
 ## Local development
 
 1. Copy `.env.example` to `.env.local`.
-2. Set `BETTER_AUTH_SECRET` to a random secret with at least 32 characters.
+2. Set `MONGODB_URI` to your database connection string and `BETTER_AUTH_SECRET` to a random secret with at least 32 characters.
 3. Configure the integration credentials for the features you enable.
 4. Install dependencies and start the development server:
 
@@ -46,3 +46,9 @@ Indexes support the main access patterns:
 - `Notification.userId + createdAt` supports the newest-first feed; `userId + read + createdAt` supports unread-only queries.
 
 Watchlist `company` is a snapshot stored with the symbol so table reads do not need a profile lookup. Refresh it when the entry is re-added or refreshed from market data.
+
+## Authentication
+
+Better Auth serves its endpoints at `/api/auth/*` and stores its own user, session, and account data through the MongoDB adapter, sharing the Mongoose MongoClient pool. Configure `BETTER_AUTH_URL` for the canonical app URL; `NEXT_PUBLIC_APP_URL` is used as a fallback. Google sign-in is enabled only when both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. Add `<BETTER_AUTH_URL>/api/auth/callback/google` to the Google OAuth client's authorized redirect URIs.
+
+Users can create an account at `/sign-up`, where their country, investment goals, risk tolerance, and preferred industry are validated and saved to `UserProfile`. OAuth users without a profile are sent through `/onboarding`. The Next.js 16 `proxy.ts` uses a cookie-presence check only for fast redirects; protected layouts and server actions verify the session against Better Auth before accessing user data.

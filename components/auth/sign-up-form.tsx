@@ -23,8 +23,6 @@ export function SignUpForm() {
     resolver: zodResolver(signUpSchema),
     defaultValues: {
       investmentGoals: [],
-      riskTolerance: "moderate",
-      preferredIndustry: "technology",
     },
   });
 
@@ -64,7 +62,7 @@ export function SignUpForm() {
       router.replace("/dashboard");
       router.refresh();
     } catch (error) {
-      setOnboardingIncomplete(true);
+      setOnboardingIncomplete(accountCreated);
       setRequestError(
         error instanceof Error
           ? accountCreated
