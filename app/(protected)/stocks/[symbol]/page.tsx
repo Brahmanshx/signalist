@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { StockDetailsActions } from "@/components/stocks/stock-details-actions";
 import { TradingViewChart } from "@/components/stocks/trading-view-chart";
+import { AlertCreateForm } from "@/components/alerts/alert-create-form";
 import { requireSession } from "@/lib/auth-session";
 import { getStockDetails } from "@/lib/services/stock-details";
 import { hasUserProfile } from "@/lib/services/user-profile";
@@ -167,6 +168,16 @@ export default async function StockDetailsPage({
       )}
 
       <TradingViewChart symbol={symbol} />
+
+      <section aria-labelledby="create-stock-alert-heading" className="space-y-3">
+        <div>
+          <p className="text-sm font-medium text-accent">Price notifications</p>
+          <h2 className="mt-1 text-xl font-semibold" id="create-stock-alert-heading">
+            Set a price alert
+          </h2>
+        </div>
+        <AlertCreateForm initialSymbol={symbol} key={symbol} />
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section

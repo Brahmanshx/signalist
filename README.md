@@ -67,6 +67,12 @@ npm run inngest:dev
 
 The local Inngest server discovers `http://localhost:3000/api/inngest`. In production, set `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` from the Inngest app, configure Gemini and SMTP credentials, and register the deployed `/api/inngest` URL in Inngest Cloud. The endpoint rejects production requests when the required Inngest keys are missing.
 
+## Price alerts and notifications
+
+The protected `/alerts` page creates and manages user-scoped alerts and displays recent in-app notifications. Alerts can also be created from a stock details page. `app/alert.created` validates and idempotently registers each alert; a weekday hourly cron checks distinct active symbols in small quote batches and fans out `app/alert.triggered` events. The evaluator gates checks to 10:00–15:59 US Eastern time (which automatically follows daylight saving time). `once` alerts deactivate after firing, `daily` alerts can fire no more often than every 24 hours, and `always` alerts can fire once per hourly evaluation. Triggered events create a deduplicated in-app notification and send an email in separate retryable steps.
+
+The existing Finnhub, Inngest, and SMTP settings are required to operate this workflow: set `FINNHUB_API_KEY`, configure the local Inngest dev server as above or use Inngest Cloud keys, and set all SMTP values. Failed registration, quote checks, or notification delivery are retried by Inngest and logged after retries are exhausted. The `alerts.active + symbol` index supports scheduled symbol checks; notifications use a unique `(userId, dedupeKey)` partial index so alert retries cannot create duplicate in-app entries.
+
 ## Stock search and Finnhub
 
 Set `FINNHUB_API_KEY` in `.env.local` to enable market-data requests. The key stays on the server and is sent to Finnhub in the `X-Finnhub-Token` header. The authenticated stock search is available from the protected app shell with the search button or Ctrl/Cmd+K; results are debounced and selecting a result navigates to `/stocks/[symbol]`.

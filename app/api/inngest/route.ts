@@ -1,6 +1,9 @@
 import { serve } from "inngest/next";
 
 import { getEnv } from "@/lib/env";
+import { checkPriceAlertsFunction } from "@/lib/inngest/functions/check-price-alerts";
+import { registerAlertFunction } from "@/lib/inngest/functions/register-alert";
+import { sendAlertNotificationFunction } from "@/lib/inngest/functions/send-alert-notification";
 import { inngest } from "@/lib/inngest/client";
 import { sendWelcomeEmailFunction } from "@/lib/inngest/functions/send-welcome-email";
 
@@ -8,7 +11,12 @@ export const maxDuration = 60;
 
 const handlers = serve({
   client: inngest,
-  functions: [sendWelcomeEmailFunction],
+  functions: [
+    sendWelcomeEmailFunction,
+    registerAlertFunction,
+    checkPriceAlertsFunction,
+    sendAlertNotificationFunction,
+  ],
 });
 
 function requireProductionInngestConfiguration(): void {

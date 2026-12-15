@@ -14,6 +14,7 @@ export interface NotificationFields {
   type: NotificationType;
   title: string;
   body: string;
+  dedupeKey?: string;
   read: boolean;
   createdAt: Date;
 }
@@ -24,6 +25,7 @@ const notificationSchema = new Schema<NotificationFields>(
     type: { type: String, enum: NOTIFICATION_TYPES, required: true },
     title: { type: String, required: true, trim: true, maxlength: 200 },
     body: { type: String, required: true, trim: true, maxlength: 2000 },
+    dedupeKey: { type: String, trim: true, maxlength: 200 },
     read: { type: Boolean, required: true, default: false },
     createdAt: { type: Date, required: true, default: Date.now },
   },
@@ -40,6 +42,14 @@ notificationSchema.index(
 notificationSchema.index(
   { userId: 1, read: 1, createdAt: -1 },
   { name: "notification_user_read_created_at" },
+);
+notificationSchema.index(
+  { userId: 1, dedupeKey: 1 },
+  {
+    name: "notification_user_dedupe_key",
+    unique: true,
+    partialFilterExpression: { dedupeKey: { $type: "string" } },
+  },
 );
 
 export type NotificationDocument = HydratedDocument<NotificationFields>;

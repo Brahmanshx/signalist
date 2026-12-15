@@ -83,3 +83,31 @@ export async function sendWelcomeEmail(
     ].join(""),
   });
 }
+
+export async function sendPriceAlertEmail(input: {
+  email: string;
+  symbol: string;
+  condition: "above" | "below";
+  targetPrice: number;
+  currentPrice: number;
+}): Promise<void> {
+  const env = getEnv();
+  const direction = input.condition === "above" ? "rose above" : "fell below";
+  const subject = `${input.symbol} price alert`;
+  const message = `${input.symbol} ${direction} ${input.targetPrice.toFixed(2)}. The latest price is ${input.currentPrice.toFixed(2)} (stock quote currency).`;
+
+  await getTransporter().sendMail({
+    from: env.SMTP_FROM,
+    to: input.email,
+    subject,
+    text: [
+      message,
+      "",
+      "Signalist provides information for educational purposes only and is not financial advice.",
+    ].join("\n"),
+    html: [
+      `<p>${escapeHtml(message)}</p>`,
+      "<p>Signalist provides information for educational purposes only and is not financial advice.</p>",
+    ].join(""),
+  });
+}
