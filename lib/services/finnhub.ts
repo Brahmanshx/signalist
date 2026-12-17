@@ -181,7 +181,7 @@ async function fetchFinnhub<T>(
   const { FINNHUB_API_KEY } = getEnv();
   if (!FINNHUB_API_KEY) {
     throw new FinnhubApiError(
-      "Stock search is unavailable until FINNHUB_API_KEY is configured.",
+      "Market data is unavailable until FINNHUB_API_KEY is configured.",
       503,
     );
   }
@@ -304,6 +304,18 @@ async function cachedCompanyNews(
   );
 }
 
+async function cachedMarketNews(): Promise<CompanyNewsItem[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("finnhub-market-news", "finnhub-market-news:general");
+
+  return fetchFinnhub(
+    "news",
+    { category: "general" },
+    companyNewsResponseSchema,
+  );
+}
+
 export async function searchStockSymbols(
   query: string,
 ): Promise<StockSearchResult[]> {
@@ -338,4 +350,8 @@ export async function getCompanyNews(
   }
 
   return cachedCompanyNews(normalizedSymbol, validatedFrom, validatedTo);
+}
+
+export async function getMarketNews(): Promise<CompanyNewsItem[]> {
+  return cachedMarketNews();
 }

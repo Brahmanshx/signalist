@@ -42,7 +42,7 @@ async function AuthenticatedShell({
           </Link>
           <nav aria-label="Primary navigation" className="mr-auto">
             <Link
-              className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-surface-raised hover:text-foreground"
+              className="rounded-md border border-positive/25 bg-positive/10 px-3 py-2 text-sm font-semibold text-positive transition-colors hover:bg-positive/20"
               href="/watchlist"
             >
               Watchlist
