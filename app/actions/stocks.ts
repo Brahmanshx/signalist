@@ -3,7 +3,10 @@
 import "server-only";
 
 import { getServerSession } from "@/lib/auth-session";
-import { FinnhubApiError, searchStockSymbols } from "@/lib/services/finnhub";
+import {
+  getFinnhubApiErrorMessage,
+  searchStockSymbols,
+} from "@/lib/services/finnhub";
 import { stockSearchQuerySchema } from "@/lib/validators/stocks";
 import type { StockSearchResult } from "@/types/stock";
 
@@ -36,8 +39,9 @@ export async function searchStockSymbolsAction(
       results: await searchStockSymbols(result.data.query),
     };
   } catch (error) {
-    if (error instanceof FinnhubApiError) {
-      return { success: false, message: error.message };
+    const message = getFinnhubApiErrorMessage(error);
+    if (message !== null) {
+      return { success: false, message };
     }
 
     throw error;

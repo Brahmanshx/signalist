@@ -5,7 +5,7 @@ import { Watchlist } from "@/models/watchlist";
 import { connectToDatabase } from "@/lib/db/mongoose";
 import { getEnv } from "@/lib/env";
 import {
-  FinnhubApiError,
+  getFinnhubApiErrorMessage,
   getCompanyProfile,
   getStockQuote,
 } from "@/lib/services/finnhub";
@@ -24,8 +24,9 @@ async function captureFinnhubResult<T>(
   try {
     return { value: await request(), error: null };
   } catch (error) {
-    if (error instanceof FinnhubApiError) {
-      return { value: null, error: error.message };
+    const message = getFinnhubApiErrorMessage(error);
+    if (message !== null) {
+      return { value: null, error: message };
     }
 
     throw error;

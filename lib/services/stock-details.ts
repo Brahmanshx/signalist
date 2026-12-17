@@ -2,7 +2,7 @@ import "server-only";
 
 import { getEnv } from "@/lib/env";
 import {
-  FinnhubApiError,
+  getFinnhubApiErrorMessage,
   getCompanyNews,
   getCompanyProfile,
   getStockQuote,
@@ -21,8 +21,9 @@ async function captureFinnhubResult<T>(
   try {
     return { value: await request(), error: null };
   } catch (error) {
-    if (error instanceof FinnhubApiError) {
-      return { value: null, error: error.message };
+    const message = getFinnhubApiErrorMessage(error);
+    if (message !== null) {
+      return { value: null, error: message };
     }
 
     throw error;

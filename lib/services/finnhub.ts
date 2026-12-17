@@ -106,6 +106,25 @@ export class FinnhubApiError extends Error {
   }
 }
 
+export function getFinnhubApiErrorMessage(error: unknown): string | null {
+  if (error instanceof FinnhubApiError) {
+    return error.message;
+  }
+
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "name" in error &&
+    error.name === "FinnhubApiError" &&
+    "message" in error &&
+    typeof error.message === "string"
+  ) {
+    return error.message;
+  }
+
+  return null;
+}
+
 function parseRetryAfterMs(header: string | null): number {
   if (!header) {
     return RATE_LIMIT_WINDOW_MS;
