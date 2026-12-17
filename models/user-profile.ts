@@ -9,6 +9,7 @@ export interface EmailPreferences {
   priceAlerts: boolean;
   dailySummary: boolean;
   weeklySummary: boolean;
+  adminUpdates: boolean;
 }
 
 export interface UserProfileFields {
@@ -27,6 +28,7 @@ const emailPreferencesSchema = new Schema<EmailPreferences>(
     priceAlerts: { type: Boolean, default: true },
     dailySummary: { type: Boolean, default: true },
     weeklySummary: { type: Boolean, default: false },
+    adminUpdates: { type: Boolean, default: false },
   },
   { _id: false },
 );
@@ -68,6 +70,13 @@ const userProfileSchema = new Schema<UserProfileFields>(
 userProfileSchema.index(
   { userId: 1 },
   { unique: true, name: "user_profile_user_id_unique" },
+);
+userProfileSchema.index(
+  { "emailPreferences.adminUpdates": 1 },
+  {
+    name: "user_profile_admin_updates_opt_in",
+    partialFilterExpression: { "emailPreferences.adminUpdates": true },
+  },
 );
 
 export type UserProfileDocument = HydratedDocument<UserProfileFields>;

@@ -7,7 +7,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { saveOnboardingPreferences } from "@/app/actions/onboarding";
 import { OnboardingFields } from "@/components/auth/onboarding-fields";
-import { onboardingSchema, type OnboardingInput } from "@/lib/validators/auth";
+import {
+  onboardingSchema,
+  type OnboardingFormInput,
+  type OnboardingInput,
+} from "@/lib/validators/auth";
 
 export function OnboardingForm() {
   const router = useRouter();
@@ -16,11 +20,12 @@ export function OnboardingForm() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<OnboardingInput>({
+  } = useForm<OnboardingFormInput, unknown, OnboardingInput>({
     resolver: zodResolver(onboardingSchema),
     defaultValues: {
       country: "",
       investmentGoals: [],
+      adminUpdates: false,
     },
   });
 
@@ -57,6 +62,7 @@ export function OnboardingForm() {
           investmentGoals: register("investmentGoals"),
           riskTolerance: register("riskTolerance"),
           preferredIndustry: register("preferredIndustry"),
+          adminUpdates: register("adminUpdates"),
         }}
         errors={{
           country: errors.country?.message,

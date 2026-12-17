@@ -62,6 +62,7 @@ export const onboardingSchema = z.object({
   preferredIndustry: z.enum(PREFERRED_INDUSTRIES, {
     error: "Choose a preferred industry",
   }),
+  adminUpdates: z.boolean().default(false),
 });
 
 export const signInSchema = z.object({
@@ -80,5 +81,7 @@ export const signUpSchema = onboardingSchema.extend({
 });
 
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
+export type OnboardingFormInput = z.input<typeof onboardingSchema>;
 export type SignInInput = z.infer<typeof signInSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
+export type SignUpFormInput = z.input<typeof signUpSchema>;

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { SearchCommand } from "@/components/stocks/search-command";
 import { requireSession } from "@/lib/auth-session";
+import { isAdminUserIdAllowed } from "@/lib/env";
 
 export default function ProtectedLayout({
   children,
@@ -32,6 +33,7 @@ async function AuthenticatedShell({
   children: React.ReactNode;
 }>) {
   const session = await requireSession();
+  const isAdmin = isAdminUserIdAllowed(session.user.id);
 
   return (
     <div className="min-h-full">
@@ -53,6 +55,20 @@ async function AuthenticatedShell({
             >
               Alerts
             </Link>
+            <Link
+              className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-surface-raised hover:text-foreground"
+              href="/settings"
+            >
+              Settings
+            </Link>
+            {isAdmin && (
+              <Link
+                className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-surface-raised hover:text-foreground"
+                href="/admin/updates"
+              >
+                Admin updates
+              </Link>
+            )}
           </nav>
           <div className="flex items-center gap-4">
             <SearchCommand />

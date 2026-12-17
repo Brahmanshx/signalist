@@ -9,7 +9,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { saveOnboardingPreferences } from "@/app/actions/onboarding";
 import { OnboardingFields } from "@/components/auth/onboarding-fields";
 import { authClient } from "@/lib/auth-client";
-import { signUpSchema, type SignUpInput } from "@/lib/validators/auth";
+import {
+  signUpSchema,
+  type SignUpFormInput,
+  type SignUpInput,
+} from "@/lib/validators/auth";
 
 export function SignUpForm() {
   const router = useRouter();
@@ -19,10 +23,11 @@ export function SignUpForm() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<SignUpInput>({
+  } = useForm<SignUpFormInput, unknown, SignUpInput>({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
       investmentGoals: [],
+      adminUpdates: false,
     },
   });
 
@@ -49,6 +54,7 @@ export function SignUpForm() {
         investmentGoals: values.investmentGoals,
         riskTolerance: values.riskTolerance,
         preferredIndustry: values.preferredIndustry,
+        adminUpdates: values.adminUpdates,
       });
 
       if (!profile.success) {
@@ -148,6 +154,7 @@ export function SignUpForm() {
             investmentGoals: register("investmentGoals"),
             riskTolerance: register("riskTolerance"),
             preferredIndustry: register("preferredIndustry"),
+            adminUpdates: register("adminUpdates"),
           }}
           errors={{
             country: errors.country?.message,

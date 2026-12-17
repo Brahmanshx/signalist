@@ -50,6 +50,12 @@ const serverEnvSchema = z
     SMTP_USER: optionalText,
     SMTP_PASSWORD: optionalText,
     SMTP_FROM: optionalText,
+    ADMIN_USER_IDS: optionalText.refine(
+      (value) =>
+        value === undefined ||
+        value.split(",").every((userId) => userId.trim().length > 0),
+      { message: "Must be a comma-separated list of user IDs" },
+    ),
     NEXT_PUBLIC_APP_URL: optionalHttpUrl,
   })
   .superRefine((env, context) => {
@@ -87,4 +93,16 @@ export function getEnv(): ServerEnv {
   }
 
   return result.data;
+}
+
+export function isAdminUserIdAllowed(userId: string): boolean {
+  const allowedUserIds = getEnv().ADMIN_USER_IDS;
+  if (!allowedUserIds) {
+    return false;
+  }
+
+  const normalizedUserId = userId.trim();
+  return allowedUserIds
+    .split(",")
+    .some((allowedUserId) => allowedUserId.trim() === normalizedUserId);
 }

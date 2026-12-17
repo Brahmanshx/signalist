@@ -17,5 +17,6 @@ export const config = {
     "/watchlist/:path*",
     "/alerts/:path*",
     "/settings/:path*",
+    "/admin/:path*",
   ],
 };

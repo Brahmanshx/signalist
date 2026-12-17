@@ -4,6 +4,8 @@ import { getEnv } from "@/lib/env";
 import { checkPriceAlertsFunction } from "@/lib/inngest/functions/check-price-alerts";
 import { dailyNewsSummaryFunction } from "@/lib/inngest/functions/daily-news-summary";
 import { registerAlertFunction } from "@/lib/inngest/functions/register-alert";
+import { sendAdminAnnouncementFunction } from "@/lib/inngest/functions/send-admin-announcement";
+import { sendAdminAnnouncementEmailFunction } from "@/lib/inngest/functions/send-admin-announcement-email";
 import { scheduleDailySummariesFunction } from "@/lib/inngest/functions/schedule-daily-summaries";
 import { sendAlertNotificationFunction } from "@/lib/inngest/functions/send-alert-notification";
 import { inngest } from "@/lib/inngest/client";
@@ -15,6 +17,8 @@ const handlers = serve({
   client: inngest,
   functions: [
     sendWelcomeEmailFunction,
+    sendAdminAnnouncementFunction,
+    sendAdminAnnouncementEmailFunction,
     registerAlertFunction,
     checkPriceAlertsFunction,
     sendAlertNotificationFunction,

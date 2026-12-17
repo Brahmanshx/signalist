@@ -15,6 +15,7 @@ type OnboardingFieldsProps = {
     investmentGoals: UseFormRegisterReturn;
     riskTolerance: UseFormRegisterReturn;
     preferredIndustry: UseFormRegisterReturn;
+    adminUpdates: UseFormRegisterReturn;
   };
   errors: {
     country?: string;
@@ -125,6 +126,23 @@ export function OnboardingFields({
         </select>
         <FieldError message={errors.preferredIndustry} />
       </div>
+
+      <label className="flex items-start gap-3 rounded-lg border border-border bg-background p-3 text-sm">
+        <input
+          className="mt-0.5 accent-positive"
+          type="checkbox"
+          {...registrations.adminUpdates}
+        />
+        <span>
+          <span className="block font-medium">
+            Email me occasional product updates
+          </span>
+          <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+            Optional announcements from the Signalist team. You can change this
+            preference in settings at any time.
+          </span>
+        </span>
+      </label>
     </div>
   );
 }

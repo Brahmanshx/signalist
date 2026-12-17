@@ -9,10 +9,16 @@ export async function saveUserProfile(
   preferences: OnboardingInput,
 ): Promise<void> {
   await connectToDatabase();
+  const { adminUpdates, ...profile } = preferences;
 
   await UserProfile.findOneAndUpdate(
     { userId },
-    { $set: preferences },
+    {
+      $set: {
+        ...profile,
+        "emailPreferences.adminUpdates": adminUpdates,
+      },
+    },
     {
       upsert: true,
       runValidators: true,

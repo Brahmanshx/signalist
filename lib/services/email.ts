@@ -136,3 +136,38 @@ export async function sendDailySummaryEmail(input: {
     html: `${htmlBody}<p>${disclaimer}</p>`,
   });
 }
+
+export async function sendAdminUpdateEmail(input: {
+  email: string;
+  title: string;
+  body: string;
+}): Promise<void> {
+  const env = getEnv();
+  const paragraphs = input.body
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+  const htmlBody = paragraphs
+    .map((paragraph) => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br>")}</p>`)
+    .join("");
+  const appUrl = env.NEXT_PUBLIC_APP_URL ?? env.BETTER_AUTH_URL;
+  const settingsUrl = appUrl ? new URL("/settings", appUrl).toString() : null;
+  const settingsText = settingsUrl
+    ? `Manage announcement emails: ${settingsUrl}`
+    : "Manage your announcement email preference in Signalist settings.";
+  const safeSubject = input.title.replace(/[\r\n]+/g, " ").trim();
+
+  await getTransporter().sendMail({
+    from: env.SMTP_FROM,
+    to: input.email,
+    subject: safeSubject,
+    text: `${input.body}\n\nYou are receiving this message because you opted in to Signalist product updates.\n${settingsText}`,
+    html: [
+      htmlBody,
+      `<p>You are receiving this message because you opted in to Signalist product updates.</p>`,
+      settingsUrl
+        ? `<p><a href="${escapeHtml(settingsUrl)}">Manage announcement emails</a></p>`
+        : `<p>${escapeHtml(settingsText)}</p>`,
+    ].join(""),
+  });
+}
